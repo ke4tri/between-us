@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Between Us â€” A correspondence</title>
+<title>Between Us — A correspondence</title>
 <style>
 *{box-sizing:border-box}
 body{--desk:#eeeae2;--paper:#fffcf2;--ink:#302d28;--red:#a04030;--line:#dcd7cb;--muted:#69635a;margin:0;background:var(--paper);color:var(--ink);font:18px/1.65 "Courier New",Courier,monospace}
@@ -40,10 +40,10 @@ h2{margin:0 0 24px}
 </nav>
 <main>
 <header><h1>Between Us</h1></header>
-<p id="status">Connecting to the journalâ€¦</p>
-<a href="#">â†‘ Back to the beginning</a>
+<p id="status">Connecting to the journal…</p>
+<a href="#">↑ Back to the beginning</a>
 </main>
-<dialog><form method="dialog"><button aria-label="Close archive">Ã—</button></form><h2>Archive</h2>
+<dialog><form method="dialog"><button aria-label="Close archive">×</button></form><h2>Archive</h2>
 </dialog>
 <script>
 const box=document.querySelector('dialog'), toggle=document.querySelector('#night');
@@ -78,7 +78,7 @@ window.journal={url:'https://owejrruvikhsjhsabqyp.supabase.co',key:'sb_publishab
   status.remove();
   document.querySelector('nav a').href=document.querySelector('main a').href='#letter-'+letters[0][0];
  }else{
-  status.textContent='The first letter hasnâ€™t been written yet.';
+  status.textContent='The first letter hasn’t been written yet.';
   document.querySelector('main a').hidden=true;
  }
  const nav=document.querySelector('nav'), latest=nav.querySelectorAll('a')[1], main=document.querySelector('main');
@@ -94,13 +94,13 @@ window.journal={url:'https://owejrruvikhsjhsabqyp.supabase.co',key:'sb_publishab
   const link=document.createElement('a');
   latest.href="#"+article.id;
   link.href='#'+article.id;
-  link.textContent=date+' Â· '+name;
+  link.textContent=date+' · '+name;
   document.querySelector('dialog').append(link);
   if(location.hash==='#'+article.id)article.scrollIntoView();
  }
  const write=document.querySelector('#write'), editor=document.createElement('dialog');
  editor.id='editor';
- editor.innerHTML='<form><label>Writer email<input required type="email" autocomplete="off"></label><section hidden><strong></strong><textarea aria-label="Letter" placeholder="Dear â€¦"></textarea></section><aside role="alert"></aside><button>Continue</button>ã€€<button type="button">Cancel</button></form>';
+ editor.innerHTML='<form><label>Writer email<input required type="email" autocomplete="off"></label><section hidden><strong></strong><textarea aria-label="Letter" placeholder="Dear …"></textarea></section><aside role="alert"></aside><button>Continue</button>　<button type="button">Cancel</button></form>';
  document.body.append(editor);
  const [form,input,section,author,area,msg,submit,cancel]=editor.querySelectorAll('form,input,section,strong,textarea,aside,button');
  let email='';
