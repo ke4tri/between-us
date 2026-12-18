@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between Us â€” A correspondence</title>
+<style>
+*{box-sizing:border-box}
+body{--desk:#eeeae2;--paper:#fffcf2;--ink:#302d28;--red:#a04030;--line:#dcd7cb;--muted:#69635a;margin:0;background:var(--paper);color:var(--ink);font:18px/1.65 "Courier New",Courier,monospace}
+body.dark{--desk:#171817;--paper:#282825;--ink:#ede6d6;--red:#ed9983;--line:#67655e;--muted:#c0baad}
+nav,main{width:min(850px,94%);margin:auto}
+nav{display:flex;align-items:center;color:var(--muted);gap:clamp(14px,4vw,34px);height:78px;padding:0 4px}
+a,button{font:inherit;font-size:14px;color:inherit;text-decoration:none;cursor:pointer;background:none;border:none;padding:12px 0}
+a:hover,button:hover,[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+#night{margin-left:auto;display:grid;place-items:center;width:40px}
+dialog{background:var(--paper);color:inherit;box-shadow:0 2px 12px #3025100d;border:0}
+main{padding:clamp(32px,6vw,74px) clamp(24px,8vw,98px);margin-bottom:70px}
+header{position:relative;padding-bottom:34px}
+h1{font-size:clamp(26px,5vw,44px);letter-spacing:-.065em;line-height:1.2;margin:0;font-weight:400}
+article{padding:42px 0;margin-bottom:8px;scroll-margin-top:15px}
+article div{display:flex;justify-content:flex-start;font-size:14px;color:var(--muted);margin-bottom:26px}
+article p{margin:0 0 1.2em}
+footer{text-align:right;font-weight:400}
+article:last-of-type{margin-bottom:32px}
+dialog{width:min(90%,400px);padding:32px}
+dialog::backdrop{background:#15120e66}
+dialog button{float:right;font-size:26px;padding:0 8px}
+dialog a{display:block;border-top:1px solid var(--line)}
+h2{margin:0 0 24px}
+@media(max-width:600px){body{font-size:16px}nav{height:60px}main{width:100%;margin:0}article div{font-size:12px}article{padding:30px 0}nav a,nav button{font-size:13px}}
+#editor{width:min(94%,680px);color:var(--ink)}
+#editor input,#editor textarea{display:block;width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;margin:12px 0}
+#editor textarea{height:40vh;resize:vertical}
+#editor aside{color:var(--red);font-size:14px}
+@media(max-width:450px){nav{gap:10px}nav a,nav button{font-size:12px}#night{width:24px}}
+</style>
+<body>
+<nav aria-label="Reading controls">
+<a href="#">Beginning</a><a href="#">Latest</a><button id="archive">Archive</button>
+<button id="write" hidden>Write</button><button id="night" aria-label="Toggle dark mode" title="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg></button>
+</nav>
+<main>
+<header><h1>Between Us</h1></header>
+<p id="status">Connecting to the journalâ€¦</p>
+<a href="#">â†‘ Back to the beginning</a>
+</main>
+<dialog><form method="dialog"><button aria-label="Close archive">Ã—</button></form><h2>Archive</h2>
+</dialog>
+<script>
+const box=document.querySelector('dialog'), toggle=document.querySelector('#night');
+document.querySelector('#archive').onclick=()=>box.showModal();
+box.onclick=e=>{if(e.target.closest('a'))box.close()};
+function theme(dark){document.body.classList.toggle('dark',dark);toggle.setAttribute('aria-pressed',String(dark))}
+try{theme(localStorage.night==='true')}catch{}
+toggle.onclick=()=>{theme(!document.body.classList.contains('dark'));try{localStorage.night=toggle.getAttribute('aria-pressed')}catch{}}
+</script>
+<script>
+// Public project URL and publishable key only. Never use a secret or service role key.
+window.journal={url:'https://owejrruvikhsjhsabqyp.supabase.co',key:'sb_publishable_LpEZd2-ifRA5stk3vSkQ8g_cvXWLf_e'};
+</script><script>
+(async()=>{
+ const status=document.querySelector('#status');
+ const {url,key}=window.journal;
+ if(!url||!key.startsWith('sb_publishable_')){status.textContent='Database setup pending.';return}
+ const headers={apikey:key,'Content-Type':'application/json'};
+ const letters=[];
+ try{
+  let after=0;
+  while(true){
+   const res=await fetch(url+'/rest/v1/letters?select=id,author,body,day&order=id.asc&limit=100&id=gt.'+after,{headers,cache:'no-store'});
+   if(!res.ok)throw Error();
+   const rows=await res.json();
+   if(!rows.length)break;
+   for(const row of rows)letters.push([row.id,row.author,row.body,row.day]);
+   after=rows[rows.length-1].id;
+  }
+ }catch{status.textContent='Could not load the letters. Please refresh.';return}
+ if(letters.length){
+  status.remove();
+  document.querySelector('nav a').href=document.querySelector('main a').href='#letter-'+letters[0][0];
+ }else{
+  status.textContent='The first letter hasnâ€™t been written yet.';
+  document.querySelector('main a').hidden=true;
+ }
+ const nav=document.querySelector('nav'), latest=nav.querySelectorAll('a')[1], main=document.querySelector('main');
+ for(const [id,name,text,day] of letters){
+  const article=document.createElement('article');
+  article.id='letter-'+id;
+  article.innerHTML='<div><time></time></div><p style="white-space:pre-wrap;overflow-wrap:anywhere"></p><footer></footer>';
+  const date=new Date(day+'T12:00:00').toLocaleDateString('en-US',{dateStyle:'long'});
+  article.querySelector('time').textContent=date;
+  article.querySelector('p').textContent=text;
+  article.querySelector('footer').textContent=name;
+  main.lastElementChild.before(article);
+  const link=document.createElement('a');
+  latest.href="#"+article.id;
+  link.href='#'+article.id;
+  link.textContent=date+' Â· '+name;
+  document.querySelector('dialog').append(link);
+  if(location.hash==='#'+article.id)article.scrollIntoView();
+ }
+ const write=document.querySelector('#write'), editor=document.createElement('dialog');
+ editor.id='editor';
+ editor.innerHTML='<form><label>Writer email<input required type="email" autocomplete="off"></label><section hidden><strong></strong><textarea aria-label="Letter" placeholder="Dear â€¦"></textarea></section><aside role="alert"></aside><button>Continue</button>ã€€<button type="button">Cancel</button></form>';
+ document.body.append(editor);
+ const [form,input,section,author,area,msg,submit,cancel]=editor.querySelectorAll('form,input,section,strong,textarea,aside,button');
+ let email='';
+ write.hidden=false;
+ write.onclick=()=>editor.showModal();
+ cancel.onclick=()=>editor.close();
+ editor.onclose=()=>{area.value="";email='';input.value='';input.parentNode.hidden=false;section.hidden=true;submit.textContent='Continue';msg.textContent=''};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(submit.disabled)return;
+  const publishing=!!email;
+  if(publishing&&!area.value.trim()){msg.textContent='Write a letter first.';return}
+  submit.disabled=true;
+  try{
+   const address=email||input.value.trim();
+   const response=await fetch(url+'/rest/v1/rpc/journal_write',{method:'POST',headers,body:JSON.stringify({address,letter:publishing?area.value.trim():null})});
+   if(!response.ok)throw Error();
+   const {status:code,value}=await response.json();
+   if(code){msg.textContent=code===429?'Too many attempts. Wait one minute.':code===403?'Address not approved.':'Check the letter length and try again.';return}
+   if(publishing){location.hash='letter-'+value;location.reload();return}
+   if(!editor.open)return;
+   email=address;input.parentNode.hidden=true;section.hidden=false;author.textContent='Writing as '+value;msg.textContent='';submit.textContent='Publish';area.focus();
+  }catch{msg.textContent='Could not reach the journal.'}finally{submit.disabled=false}
+ };
+})();
+</script></body></html>
